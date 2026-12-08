@@ -7,7 +7,7 @@ import TextField from '../components/TextField';
 import { requestSignIn } from '../services/authService';
 
 export default function LoginScreen({ navigation }) {
-  const [username, setUsername] = useState('');
+  const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [errors, setErrors] = useState({});
   const [formError, setFormError] = useState('');
@@ -19,27 +19,34 @@ export default function LoginScreen({ navigation }) {
     if (loading) return;
 
     const newErrors = {};
-    if (!username.trim()) newErrors.username = 'Nama pengguna wajib diisi.';
-    if (!password) newErrors.password = 'Kata sandi wajib diisi.';
+    if (!email.trim()) {
+      newErrors.email = 'Email wajib diisi.';
+    }
+
+    if (!password) {
+      newErrors.password = 'Kata sandi wajib diisi.';
+    }
 
     setErrors(newErrors);
     setFormError('');
     if (Object.keys(newErrors).length > 0) return;
 
     setLoading(true);
-    try {
-      const result = await requestSignIn(username.trim(), password);
-      if (result.isSuccessful) {
-        navigation.reset({ index: 0, routes: [{ name: 'Home', params: { user: result.user } }] });
-      } else {
-        setFormError('Nama pengguna atau kata sandi salah.');
+      try {
+          const result = await requestSignIn(
+            email.trim(),
+            password
+          );
+
+      if (!result.isSuccessful) {
+        setFormError('Gagal masuk. Silakan coba lagi.');
       }
-    } catch {
-      setFormError('Terjadi kesalahan. Silakan coba lagi.');
-    } finally {
-      setLoading(false);
-    }
-  }
+
+      } catch (error) {
+        setFormError('Email atau kata sandi salah, atau akun belum diverifikasi.');
+      } finally {
+        setLoading(false);
+      }
 
   return (
     <AuthLayout
@@ -65,13 +72,14 @@ export default function LoginScreen({ navigation }) {
       </Text>
 
       <TextField
-        label="Nama pengguna"
-        placeholder="contoh: budi.santoso"
-        value={username}
-        onChangeText={setUsername}
-        error={errors.username}
-        autoComplete="username"
-        textContentType="username"
+        label="Email"
+        placeholder="name@email.com"
+        value={email}
+        onChangeText={setEmail}
+        error={errors.email}
+        keyboardType={"email-address"}
+        autoComplete="email"
+        textContentType="emailAddress"
         returnKeyType="next"
         onSubmitEditing={() => passwordRef.current?.focus()}
         editable={!loading}
@@ -106,4 +114,5 @@ export default function LoginScreen({ navigation }) {
       />
     </AuthLayout>
   );
+  }
 }

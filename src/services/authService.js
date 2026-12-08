@@ -1,17 +1,57 @@
-// Fake backend for now. Swap these out for real API calls later.
+import { supabase } from './supabase';
 
-const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+// LOGIN
+export async function requestSignIn(email, password) {
+  const { data, error } = await supabase.auth.signInWithPassword({
+    email: email.trim().toLowerCase(),
+    password,
+  });
 
-export async function requestSignIn(username, password) {
-  await wait(900);
-
-  if (password.length < 4) {
-    return { isSuccessful: false };
+  if (error) {
+    throw error;
   }
-  return { isSuccessful: true, user: { username, fullName: username } };
+
+  return {
+    isSuccessful: Boolean(data.session),
+    user: data.user,
+  };
 }
 
-export async function requestSignUp({ fullName, username }) {
-  await wait(900);
-  return { isSuccessful: true, user: { username, fullName } };
+// REGISTER
+export async function requestSignUp({
+  fullName,
+  username,
+  email,
+  password,
+}) {
+  const { data, error } = await supabase.auth.signUp({
+    email: email.trim().toLowerCase(),
+    password,
+
+    options: {
+      data: {
+        full_name: fullName.trim(),
+        username: username.trim().toLowerCase(),
+      },
+    },
+  });
+
+  if (error) {
+    throw error;
+  }
+
+  return {
+    isSuccessful: true,
+    needsEmailConfirmation: !data.session,
+    user: data.user,
+  };
+}
+
+// LOGOUT
+export async function requestSignOut() {
+  const { error } = await supabase.auth.signOut();
+
+  if (error) {
+    throw error;
+  }
 }

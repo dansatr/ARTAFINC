@@ -14,6 +14,7 @@ const emptyForm = {
   confirmPassword: '',
 };
 
+
 function validate(form) {
   const errors = {};
 
@@ -38,6 +39,8 @@ export default function RegisterScreen({ navigation }) {
   const [form, setForm] = useState(emptyForm);
   const [errors, setErrors] = useState({});
   const [loading, setLoading] = useState(false);
+  const [formError, setFormError] = useState('');
+  const [notice, setNotice] = useState('');
 
   function updateField(name, value) {
     setForm((prev) => ({ ...prev, [name]: value }));
@@ -47,10 +50,15 @@ export default function RegisterScreen({ navigation }) {
     if (loading) return;
 
     const newErrors = validate(form);
+
     setErrors(newErrors);
+    setFormError('');
+    setNotice('');
+
     if (Object.keys(newErrors).length > 0) return;
 
     setLoading(true);
+
     try {
       const result = await requestSignUp({
         fullName: form.fullName.trim(),
@@ -58,9 +66,17 @@ export default function RegisterScreen({ navigation }) {
         email: form.email.trim(),
         password: form.password,
       });
-      if (result.isSuccessful) {
-        navigation.reset({ index: 0, routes: [{ name: 'Home', params: { user: result.user } }] });
+
+      if (result.needsEmailConfirmation) {
+        setNotice(
+          'Akun berhasil dibuat. Silakan periksa email Anda untuk verifikasi sebelum masuk.'
+        );
       }
+
+    } catch (error) {
+      setFormError(
+        error.message || 'Pendaftaran gagal. Silakan coba lagi.'
+      );
     } finally {
       setLoading(false);
     }

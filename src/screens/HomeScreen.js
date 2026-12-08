@@ -1,4 +1,4 @@
-import { FlatList, Pressable, Text, View } from 'react-native';
+import { View, Alert, FlatList, Pressable, Text } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 
@@ -6,6 +6,11 @@ import TransactionRow from '../components/TransactionRow';
 import { budgets, summary, transactions } from '../data/sampleData';
 import { getSpent, getTotals } from '../utils/budget';
 import formatRupiah from '../utils/formatRupiah';
+import { useEffect, useState } from 'react';
+
+
+import { supabase } from '../services/supabase';
+import { requestSignOut } from '../services/authService';
 
 function getGreeting(hour) {
   if (hour < 11) return 'Selamat pagi';
@@ -32,16 +37,54 @@ function SummaryTile({ label, amount, tone }) {
   );
 }
 
-export default function HomeScreen({ navigation, route }) {
-  const user = route.params?.user;
-  const name = user?.fullName || user?.username || 'Pengguna';
+export default function HomeScreen({ navigation }) {
+  const [name, setName] = useState('Pengguna');
 
-  const { income, expense } = getTotals();
-  const overBudget = budgets.filter((b) => getSpent(b.categoryId) > b.limit).length;
+  useEffect(() => {
+    let active = true;
 
-  function logout() {
-    navigation.reset({ index: 0, routes: [{ name: 'Login' }] });
+    async function loadProfile() {
+      const {
+        data: { user },
+        error: authError,
+      } = await supabase.auth.getUser();
+
+      if (authError || !user) return;
+
+      const { data: profile } = await supabase
+        .from('profiles')
+        .select('full_name')
+        .eq('id', user.id)
+        .maybeSingle();
+
+      if (!active) return;
+
+      setName(
+        profile?.full_name ||
+        user.user_metadata?.full_name ||
+        user.email?.split('@')[0] ||
+        'Pengguna'
+      );
+    }
+
+    loadProfile();
+
+    return () => {
+      active = false;
+    };
+  }, []);
+
+
+  async function logout() {
+  try {
+    await requestSignOut();
+  } catch (error) {
+    Alert.alert(
+      'Gagal keluar',
+      'Silakan coba lagi.'
+    );
   }
+}
 
   const header = (
     <View>
