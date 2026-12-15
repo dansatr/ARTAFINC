@@ -40,6 +40,9 @@ function SummaryTile({ label, amount, tone }) {
 export default function HomeScreen({ navigation }) {
   const [name, setName] = useState('Pengguna');
 
+  const { income, expense } = getTotals();
+  const overBudget = budgets.filter((b) => getSpent(b.categoryId) > b.limit).length;
+
   useEffect(() => {
     let active = true;
 

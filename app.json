@@ -21,6 +21,12 @@
       "favicon": "./assets/favicon.png",
       "name": "Arta",
       "lang": "id"
-    }
+    },
+    "extra": {
+      "eas": {
+        "projectId": "74d8a008-84f8-4fbb-ac1d-67cf116ab24f"
+      }
+    },
+    "owner": "cycma"
   }
 }

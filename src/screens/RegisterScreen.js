@@ -156,6 +156,18 @@ export default function RegisterScreen({ navigation }) {
         editable={!loading}
       />
 
+      {formError ? (
+        <View className="mb-4 rounded-lg bg-danger-soft px-3 py-2.5">
+          <Text className="text-[13px] text-danger">{formError}</Text>
+        </View>
+      ) : null}
+
+      {notice ? (
+        <View className="mb-4 rounded-lg border border-line bg-paper px-3 py-2.5">
+          <Text className="text-[13px] text-forest">{notice}</Text>
+        </View>
+      ) : null}
+
       <PrimaryButton
         title="Daftar"
         loadingTitle="Mendaftarkan..."

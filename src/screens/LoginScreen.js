@@ -32,21 +32,18 @@ export default function LoginScreen({ navigation }) {
     if (Object.keys(newErrors).length > 0) return;
 
     setLoading(true);
-      try {
-          const result = await requestSignIn(
-            email.trim(),
-            password
-          );
+    try {
+      const result = await requestSignIn(email.trim(), password);
 
       if (!result.isSuccessful) {
         setFormError('Gagal masuk. Silakan coba lagi.');
       }
-
-      } catch (error) {
-        setFormError('Email atau kata sandi salah, atau akun belum diverifikasi.');
-      } finally {
-        setLoading(false);
-      }
+    } catch (error) {
+      setFormError('Email atau kata sandi salah, atau akun belum diverifikasi.');
+    } finally {
+      setLoading(false);
+    }
+  }
 
   return (
     <AuthLayout
@@ -114,5 +111,4 @@ export default function LoginScreen({ navigation }) {
       />
     </AuthLayout>
   );
-  }
 }
